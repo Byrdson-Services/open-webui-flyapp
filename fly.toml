@@ -27,7 +27,11 @@ kill_timeout = '1m0s'
   # --- Auth ---
   WEBUI_AUTH = 'true'
   ENABLE_SIGNUP = 'false'
-  DEFAULT_USER_ROLE = 'pending'
+  # 'user', not 'pending': OAUTH_ALLOWED_DOMAINS below is the gate, so a
+  # Workspace account gets straight in with no manual approval. Anyone who
+  # signed in while this was 'pending' stays pending until promoted by hand
+  # in Admin Panel > Users.
+  DEFAULT_USER_ROLE = 'user'
   WEBUI_SESSION_COOKIE_SECURE = 'true'
   WEBUI_SESSION_COOKIE_SAME_SITE = 'lax'
 
@@ -41,8 +45,11 @@ kill_timeout = '1m0s'
   # Safe here because Google asserts email_verified; do not enable it for an
   # IdP that doesn't.
   OAUTH_MERGE_ACCOUNTS_BY_EMAIL = 'true'
-  # Leave the password form up until SSO is confirmed working, then set 'false'.
-  ENABLE_LOGIN_FORM = 'true'
+  # SSO only -- no password form. ENABLE_SIGNUP stays false so the only path to
+  # an account is Google. If OAuth ever breaks, the way back in is to set this
+  # to 'true' and redeploy; ENABLE_PERSISTENT_CONFIG=false means that takes
+  # effect immediately rather than needing a database edit.
+  ENABLE_LOGIN_FORM = 'false'
   OPENID_PROVIDER_URL = 'https://accounts.google.com/.well-known/openid-configuration'
   # Google's discovery document exposes no end_session_endpoint -- it does not
   # implement RP-initiated logout -- so this must be set explicitly or logout
