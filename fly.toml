@@ -16,6 +16,9 @@ kill_timeout = '1m0s'
   WEBUI_URL = 'https://openwebui.byrdsonservices.com'
   PORT = '8080'
   TZ = 'Asia/Manila'
+  # Default is '*'. UI and API are same-origin here, so pin it.
+  # Semicolon-separated if you ever need more than one.
+  CORS_ALLOW_ORIGIN = 'https://openwebui.byrdsonservices.com'
 
   # Env vars here are the source of truth. Leave this at 'false' or Open WebUI
   # copies config into the DB on first boot and ignores fly.toml from then on.
@@ -40,6 +43,14 @@ kill_timeout = '1m0s'
   OAUTH_MERGE_ACCOUNTS_BY_EMAIL = 'true'
   # Leave the password form up until SSO is confirmed working, then set 'false'.
   ENABLE_LOGIN_FORM = 'true'
+  OPENID_PROVIDER_URL = 'https://accounts.google.com/.well-known/openid-configuration'
+  # Google's discovery document exposes no end_session_endpoint -- it does not
+  # implement RP-initiated logout -- so this must be set explicitly or logout
+  # stays broken even with the discovery URL above. Pointing at our own login
+  # page ends the Open WebUI session only; the alternative
+  # (accounts.google.com/Logout) signs the user out of Gmail and everything
+  # else, which is not what a chat app's logout button should do.
+  OPENID_END_SESSION_ENDPOINT = 'https://openwebui.byrdsonservices.com/auth'
 
   # --- Database (Neon) ---
   # DATABASE_URL is a secret. Pool size 0 => SQLAlchemy NullPool, which is what
